@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>הזדמנות באטסי</title>
+</head>
+<body>
+  <form id="leadForm">
+    <input type="text" id="name" placeholder="שם מלא" required />
+    <input type="text" id="phone" placeholder="מספר טלפון" required />
+    <select id="type1">
+      <option value="ניהול חנות">ניהול חנות</option>
+      <option value="ליווי אישי + קורס">ליווי אישי + קורס</option>
+    </select>
+    <input type="text" name="honeypot" style="display:none;">
+    <button type="submit">שליחה</button>
+    <div id="successMessage"></div>
+  </form>
+
+  <script>
+    async function handleFormSubmit() {
+      const form = document.getElementById('leadForm');
+      form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const data = {
+          name: form.name.value,
+          phone: form.phone.value,
+          type: document.getElementById('type1').value,
+          honeypot: form.honeypot.value
+        };
+
+        try {
+          const res = await fetch('/api/leads', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+          });
+
+          const result = await res.json();
+          if (result.success) {
+            document.getElementById('successMessage').innerText = "🎉 נרשמת בהצלחה!";
+            form.reset();
+          } else {
+            alert(result.error || "אירעה שגיאה");
+          }
+        } catch (err) {
+          alert("בעיה בשליחה לשרת");
+        }
+      });
+    }
+    handleFormSubmit();
+  </script>
+</body>
+</html>
